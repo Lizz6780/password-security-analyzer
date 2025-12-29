@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Password Simulator</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+<div class="terminal">
+
+  <h2 class="glitch" data-text="Password Security Analysis">
+    Password Security Analysis
+  </h2>
+
+  <!-- Password Input -->
+  <input type="password" id="pwd" placeholder="Enter test password">
+
+  <!-- Start Button -->
+  <button type="button" onclick="start()">RUN SECURITY ANALYSIS</button>
+
+
+  <!-- Progress Bar -->
+  <div class="progress-box">
+    <div id="bar"></div>
+  </div>
+
+  <!-- Status Output -->
+  <p class="status" id="result">> Waiting for input...</p>
+
+  <!-- Fake Security Logs -->
+  <div class="output">
+    <p>> Log: Analysis running in isolated environment</p>
+    <p>> Log: No credentials stored or transmitted</p>
+  </div>
+
+  <!-- Logout -->
+  <a href="/logout" class="logout">Logout</a>
+
+  <!-- Disclaimer -->
+  <p class="disclaimer">
+    ⚠ Educational simulation only. No real password cracking.
+  </p>
+
+</div>
+
+<!-- ================= SCRIPT ================= -->
+<script>
+function start() {
+  const pwd = document.getElementById("pwd").value;
+  const bar = document.getElementById("bar");
+  const result = document.getElementById("result");
+
+  if (pwd.length === 0) {
+    result.innerText = "> Error: No password provided.";
+    return;
+  }
+
+  bar.style.width = "0%";
+  let width = 0;
+
+  const stages = [
+    "> Initializing security analysis...",
+    "> Normalizing password input...",
+    "> Evaluating complexity & entropy...",
+    "> Checking against weak patterns...",
+    "> Generating secure alternatives...",
+    "> Finalizing analysis..."
+  ];
+
+  let stageIndex = 0;
+  result.innerText = stages[stageIndex];
+
+  const interval = setInterval(() => {
+    width += 2;
+    bar.style.width = width + "%";
+
+    if (width % 18 === 0 && stageIndex < stages.length - 1) {
+      stageIndex++;
+      result.innerText = stages[stageIndex];
+    }
+
+    if (width >= 100) {
+      clearInterval(interval);
+      finalizeResult(pwd);
+    }
+  }, 80);
+}
+
+/* ---------- Google-style password suggestions ---------- */
+
+function generateSuggestions(pwd) {
+  const cleaned = pwd.replace(/admin|password|123/gi, "");
+  const symbols = "!@#$%&*";
+  const chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
+  let suggestions = [];
+
+  for (let i = 0; i < 3; i++) {
+    let s = "";
+
+    s += randomizeCase(cleaned || "Secure");
+    s += symbols[Math.floor(Math.random() * symbols.length)];
+
+    for (let j = 0; j < 6; j++) {
+      s += chars[Math.floor(Math.random() * chars.length)];
+    }
+
+    suggestions.push(s);
+  }
+  return suggestions;
+}
+
+function randomizeCase(str) {
+  return str
+    .split("")
+    .map(c => Math.random() > 0.5 ? c.toUpperCase() : c.toLowerCase())
+    .join("");
+}
+
+/* ---------- Final Result ---------- */
+
+function finalizeResult(pwd) {
+  const result = document.getElementById("result");
+
+  const weakPattern = /(admin|password|123)/i;
+  const suggestions = generateSuggestions(pwd);
+
+  if (weakPattern.test(pwd) || pwd.length < 12) {
+    result.innerText =
+      "> Weak password detected\n" +
+      "> Suggested stronger passwords:\n" +
+      suggestions.map(s => "• " + s).join("\n");
+  } else {
+    result.innerText =
+      "> Result: STRONG password\n" +
+      "> Estimated compromise time: Years\n" +
+      "> Policy compliance: PASSED";
+  }
+}
+</script>
